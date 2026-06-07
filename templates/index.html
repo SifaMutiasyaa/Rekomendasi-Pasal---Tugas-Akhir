@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>KUHP Finder — Sistem Pencarian Pasal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-body:      #f8fafc;
+            --bg-surface:   #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary:#334155;
+            --text-muted:   #64748b;
+            --gold:         #b8860b;
+            --gold-light:   #eab308;
+            --gold-pale:    #fef9c3;
+            --border-light: #e2e8f0;
+            --border-soft:  #cbd5e1;
+            --card-shadow:  0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --hover-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+            --accent-glow:  rgba(184, 134, 11, 0.15);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Navbar - versi cerah */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .nav-logo .kuhp { color: var(--gold); }
+        .nav-logo .finder { color: var(--text-primary); }
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+        .nav-links a {
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 2px;
+            background: var(--gold);
+            transition: width 0.25s ease;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-light);
+            padding: 1rem 1.5rem;
+        }
+        .mobile-menu a {
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-light);
+            transition: color 0.2s;
+        }
+        .mobile-menu a:hover { color: var(--gold); }
+        .mobile-menu.open { display: flex; }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section { padding: 5rem 0; }
+
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .section-label::after {
+            content: '';
+            flex: 1;
+            max-width: 60px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.5;
+        }
+
+        /* Hero */
+        #home {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 3rem 0;
+        }
+        .hero-eyebrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hero-eyebrow .dot {
+            width: 6px; height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 8vw, 5.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            max-width: 900px;
+            color: var(--text-primary);
+        }
+        .hero-title .accent {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.9rem 2.2rem;
+            background: var(--gold);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px var(--accent-glow);
+            border: 1px solid rgba(184,134,11,0.3);
+        }
+        .hero-cta:hover {
+            background: #9a6e0b;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px var(--accent-glow);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 4rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--border-light);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; }
+        .stat-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            margin-top: 0.25rem;
+        }
+
+        /* Tentang Website */
+        .about-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+        .section-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.25rem;
+            line-height: 1.2;
+        }
+        .section-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.85;
+            font-weight: 400;
+        }
+        .section-text strong {
+            color: var(--gold);
+            font-weight: 600;
+        }
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.75rem;
+        }
+        .pill {
+            padding: 0.45rem 1rem;
+            border: 1px solid var(--border-soft);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--gold);
+            background: var(--bg-surface);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .about-image-col {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--card-shadow);
+        }
+        .about-image-col img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .about-image-col:hover img { transform: scale(1.05); }
+        .about-image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(184,134,11,0.05) 0%, transparent 80%);
+            pointer-events: none;
+        }
+
+        /* Model Cards */
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+        .model-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 28px;
+            padding: 2rem 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .model-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold-light);
+            box-shadow: var(--hover-shadow);
+        }
+        .model-icon {
+            font-size: 2.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .model-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+        .model-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        .model-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.7rem;
+            font-family: 'DM Mono', monospace;
+        }
+        .model-stats span {
+            background: var(--bg-body);
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+            color: var(--text-muted);
+        }
+        .model-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--gold-pale);
+            border: 1px solid var(--gold-light);
+            border-radius: 60px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.65rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--gold);
+        }
+
+        /* Pencarian */
+        #pencarian { scroll-margin-top: 70px; }
+        .search-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 32px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+        }
+        .search-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.75rem;
+        }
+        textarea#query {
+            width: 100%;
+            background: var(--bg-body);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.2s;
+            outline: none;
+        }
+        textarea#query:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .toggle-weight-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-body);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.6rem 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            margin-top: 0.75rem;
+        }
+        .toggle-weight-btn:hover {
+            background: var(--gold-pale);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .slider-container {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-body);
+            border-radius: 24px;
+            border: 1px solid var(--border-light);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+        .slider-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .slider-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .slider-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .slider-wrapper span {
+            font-size: 0.85rem;
+            color: var(--gold);
+            font-weight: 500;
+            min-width: 60px;
+        }
+        input[type=range] {
+            flex: 1;
+            min-width: 200px;
+            height: 6px;
+            background: var(--border-light);
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px var(--gold);
+            border: 2px solid white;
+        }
+        input[type=range]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        .slider-value {
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        .btn-reset, .btn-search {
+            padding: 0.75rem 2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border-soft);
+            color: var(--text-muted);
+        }
+        .btn-reset:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--gold-pale);
+        }
+        .btn-search {
+            background: var(--gold);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 2px 8px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-search:hover {
+            background: #9a6e0b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--accent-glow);
+        }
+
+        /* Hasil pencarian */
+        .results-wrap { margin-top: 3rem; }
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .results-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .badge-top3 {
+            padding: 0.3rem 0.9rem;
+            background: var(--gold-pale);
+            border: 1px solid var(--gold-light);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--gold);
+        }
+
+        .weight-info {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-bottom: 1px dashed var(--border-light);
+            padding-bottom: 0.75rem;
+        }
+        .weight-badge {
+            background: var(--bg-body);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--gold);
+        }
+
+        .result-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+            transition: all 0.25s;
+            box-shadow: var(--card-shadow);
+        }
+        .result-card:hover {
+            border-color: var(--gold-light);
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+        }
+        .result-inner {
+            display: flex;
+            border-left: 4px solid var(--gold);
+        }
+        .result-rank {
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: rgba(184,134,11,0.2);
+            border-right: 1px solid var(--border-light);
+        }
+        .result-body { padding: 1.5rem; flex: 1; }
+        .result-pasal {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .result-score {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--gold);
+        }
+        .score-bar-wrap {
+            width: 70px; height: 4px;
+            background: var(--border-light);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+        .score-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+        }
+        .result-jenis {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-family: 'DM Mono', monospace;
+        }
+        .result-isi {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        mark {
+            background-color: var(--gold-pale);
+            color: var(--text-primary);
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+
+        /* Performa */
+        .performa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .perf-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 28px;
+            padding: 2rem 1rem;
+            text-align: center;
+            transition: all 0.25s;
+            box-shadow: var(--card-shadow);
+        }
+        .perf-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--hover-shadow);
+        }
+        .perf-ring {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1rem;
+        }
+        .perf-ring svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .perf-ring circle {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+        .perf-ring .bg {
+            stroke: var(--border-light);
+        }
+        .perf-ring .progress {
+            stroke: var(--gold);
+            /* Perbaikan: tambahkan fallback value untuk var(--value) */
+            stroke-dasharray: 283;
+            stroke-dashoffset: calc(283 - (283 * var(--value, 0)) / 100);
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        .perf-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+        .perf-metric {
+            font-size: 0.75rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--text-muted);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-light);
+            padding: 3rem 1rem;
+            text-align: center;
+            background: var(--bg-surface);
+        }
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 0.75rem;
+        }
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .footer-heart { color: var(--gold); }
+
+        .gold-divider {
+            border: none;
+            border-top: 1px solid var(--border-light);
+            margin: 0;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-hamburger { display: block; }
+            .about-split { grid-template-columns: 1fr; }
+            .about-image-col { display: none; }
+            .hero-stats { gap: 1.5rem; }
+            section { padding: 4rem 0; }
+            .search-container { padding: 1.5rem; }
+            .result-rank { display: none; }
+            .result-body { padding: 1.25rem; }
+            .model-grid { gap: 1.5rem; }
+            .model-card { padding: 1.5rem; }
+            .model-name { font-size: 1.4rem; }
+            .hero-title { font-size: 3rem; }
+        }
+        @media (max-width: 480px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-desc { font-size: 1rem; }
+            .hero-cta { padding: 0.7rem 1.8rem; font-size: 0.8rem; }
+            .slider-wrapper { flex-direction: column; align-items: stretch; }
+            .slider-wrapper span { text-align: center; }
+            .btn-row { justify-content: center; }
+            .perf-ring { width: 80px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div style="
+    background: #fffbeb;
+    border-bottom: 1px solid #f59e0b;
+    padding: 0.75rem 1.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #92400e;
+    line-height: 1.5;
+">
+    ⚠️ <strong>Disclaimer:</strong> Hasil pencarian bersifat <strong>rekomendasi awal</strong> dan tidak menggantikan analisis hukum profesional. Selalu lakukan kajian ulang bersama ahli hukum sebelum mengambil keputusan.
+</div>
+
+    <nav>
+        <div class="nav-inner">
+            <a class="nav-logo" href="#home">
+                <span class="kuhp">⚖️ KUHP</span><span class="finder">Finder</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#tentang-website">Tentang</a></li>
+                <li><a href="#tentang-model">Model</a></li>
+                <li><a href="#pencarian">Pencarian</a></li>
+                <li><a href="#performa">Performa</a></li>
+            </ul>
+            <button class="nav-hamburger" id="menu-btn" aria-label="Menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18M3 6h18M3 18h18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#home">Home</a>
+            <a href="#tentang-website">Tentang Website</a>
+            <a href="#tentang-model">Tentang Model</a>
+            <a href="#pencarian">Pencarian Pasal</a>
+            <a href="#performa">Performa Model</a>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home">
+            <div class="hero-eyebrow">
+                <span class="dot"></span>
+                Sistem Hukum Cerdas · Indonesia
+            </div>
+            <h1 class="hero-title">
+                Temukan Pasal <span class="accent">KUHP</span> yang Tepat
+            </h1>
+            <p class="hero-desc">
+                Pencarian pasal pidana berbasis <em>hybrid retrieval</em> — menggabungkan kekuatan leksikal BM25 dan pemahaman semantik IndoLegalBERT untuk hasil yang akurat dan relevan.
+            </p>
+            <a href="#pencarian" class="hero-cta">
+                Mulai Pencarian
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-num">95%</div>
+                    <div class="stat-label">Top-3 Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">0.82</div>
+                    <div class="stat-label">MRR Score</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">0.82</div>
+                    <div class="stat-label">MAP Score</div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="gold-divider">
+
+        <section id="tentang-website">
+            <div class="section-label">01 — Tentang Website</div>
+            <div class="about-split">
+                <div>
+                    <h2 class="section-heading fade-up">Pencarian Hukum<br>yang Lebih Pintar</h2>
+                    <p class="section-text fade-up">
+                        Website ini dirancang untuk membantu profesional hukum, mahasiswa, dan masyarakat umum dalam menemukan pasal KUHP yang relevan berdasarkan ringkasan kasus pidana. Menggabungkan dua pendekatan retrieval modern:
+                        <br><br>
+                        <strong>Lexical Search (BM25)</strong> — mencocokkan kata kunci secara statistik berdasarkan frekuensi dan distribusi term dalam korpus hukum.
+                        <br><br>
+                        <strong>Semantic Search (IndoLegalBERT)</strong> — memahami konteks dan makna tersembunyi dari kalimat hukum dalam bahasa Indonesia.
+                    </p>
+                    <div class="feature-pills fade-up">
+                        <span class="pill">Hybrid Retrieval</span>
+                        <span class="pill">BM25 + BERT</span>
+                        <span class="pill">Bahasa Indonesia</span>
+                        <span class="pill">Hukum Pidana</span>
+                        <span class="pill">Top-3 Results</span>
+                    </div>
+                </div>
+                <div class="about-image-col">
+                    <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&q=80" alt="Buku hukum" />
+                    <div class="about-image-overlay"></div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="gold-divider">
+
+        <section id="tentang-model">
+            <div class="section-label">02 — Teknologi Inti</div>
+            <h2 class="section-heading fade-up">Di Balik Pencarian Pasal</h2>
+            <p class="section-text fade-up" style="max-width:700px; margin-bottom:2.5rem;">
+                Menggabungkan dua kekuatan utama untuk memahami bahasa hukum dan menemukan pasal yang paling relevan.
+            </p>
+
+            <div class="model-grid">
+                <div class="model-card fade-up">
+                    <div class="model-icon">📄🔍</div>
+                    <h3 class="model-name">BM25</h3>
+                    <p class="model-desc">
+                        Algoritma <strong>lexical retrieval</strong> klasik yang menghitung relevansi berdasarkan kemunculan kata kunci. Unggul dalam menangkap istilah hukum spesifik.
+                    </p>
+                    <div class="model-stats">
+                        <span>Term Frequency</span>
+                        <span>Cepat</span>
+                    </div>
+                    <span class="model-badge">Lexical</span>
+                </div>
+
+                <div class="model-card fade-up">
+                    <div class="model-icon">🧠⚖️</div>
+                    <h3 class="model-name">IndoLegalBERT</h3>
+                    <p class="model-desc">
+                        Model <strong>transformer</strong> yang dilatih pada 23GB teks hukum Indonesia. Memahami konteks, sinonim, dan makna kalimat secara mendalam.
+                    </p>
+                    <div class="model-stats">
+                        <span>Semantic Search</span>
+                        <span>110M params</span>
+                    </div>
+                    <span class="model-badge">Semantic</span>
+                </div>
+
+                <div class="model-card fade-up">
+                    <div class="model-icon">⚡🤝</div>
+                    <h3 class="model-name">Hybrid Fusion</h3>
+                    <p class="model-desc">
+                        Kombinasi skor BM25 dan semantic embedding dengan <strong>Reciprocal Rank Fusion (RRF)</strong>. Hasil lebih akurat dan robust.
+                    </p>
+                    <div class="model-stats">
+                        <span>RRF</span>
+                        <span>Top-3 Acc 95%</span>
+                    </div>
+                    <span class="model-badge">Hybrid</span>
+                </div>
+            </div>
+        </section>
+
+        <hr class="gold-divider">
+
+        <section id="pencarian">
+            <div class="section-label">03 — Pencarian Pasal</div>
+            <h2 class="section-heading fade-up">Cari Pasal Relevan</h2>
+            <p class="section-text fade-up" style="margin-bottom:2rem;">
+                Deskripsikan ringkasan kasus pidana Anda, dan sistem akan menemukan pasal-pasal KUHP yang paling relevan.
+            </p>
+
+            <div class="search-container fade-up">
+                <form method="POST" action="#pencarian" id="searchForm">
+                    <label for="query" class="search-label">Ringkasan Kasus Hukum</label>
+                    <textarea
+                        name="query"
+                        id="query"
+                        rows="5"
+                        placeholder="Contoh: Terdakwa masuk ke rumah korban dan mengambil laptop saat korban tidur tanpa sepengetahuan pemiliknya...">{{ query | default('') }}</textarea>
+
+                    <div style="margin-top:0.75rem; text-align:right;">
+                        <button type="button" id="toggleWeightBtn" class="toggle-weight-btn">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                            </svg>
+                            ⚙️ Atur Bobot (Lexical vs Semantic)
+                        </button>
+                    </div>
+
+                    <div id="weightPanel" class="slider-container" style="display: none;">
+                        <div class="slider-label">Seimbangkan Pencarian</div>
+                        <div class="slider-desc">
+                            Geser untuk menentukan prioritas antara pencocokan kata kunci (Lexical) dan pemahaman makna (Semantic).
+                        </div>
+                        <div class="slider-wrapper">
+                            <span>Lexical</span>
+                            <input type="range" name="alpha" id="alphaSlider" min="0" max="1" step="0.1" value="{{ alpha | default(0.5) }}" oninput="updateAlpha(this.value)">
+                            <span>Semantic</span>
+                        </div>
+                        <div class="slider-value">
+                            <span>Sekarang: </span>
+                            <span id="alphaValue">{{ alpha | default(0.5) }}</span>
+                            <span> (0 = murni Lexical, 1 = murni Semantic)</span>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" id="resetBtn" class="btn-reset">Reset</button>
+                        <button type="submit" class="btn-search">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            Cari Pasal
+                        </button>
+                    </div>
+                </form>
+
+                {% if results %}
+                <div class="results-wrap">
+                    <div class="weight-info">
+                        <span>Bobot pencarian:</span>
+                        <span class="weight-badge">
+                            Semantic: {{ alpha | default(0.5) }} | Lexical: {{ 1 - (alpha | default(0.5)) }}
+                        </span>
+                    </div>
+
+                    <div class="results-header">
+                        <span class="badge-top3">Top 3</span>
+                        <h3 class="results-title">Pasal Paling Relevan</h3>
+                    </div>
+
+                    {% for r in results[:3] %}
+                    <div class="result-card">
+                        <div class="result-inner">
+                            <div class="result-rank">{{ loop.index }}</div>
+                            <div class="result-body">
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.5rem;">
+                                    <div class="result-pasal">{{ r["Pasal"] }}</div>
+                                    <div class="result-score">
+                                        <div class="score-bar-wrap">
+                                           <div class="score-bar" style="width: {{ [r['Score'], 100] | min }}%"></div>
+                                        </div>
+                                       {{ r['Score'] }}% Relevan
+                                    </div>
+                                </div>
+                                <div class="result-jenis">Jenis Kejahatan: {{ r["Jenis Kejahatan"] }}</div>
+                                <div class="result-isi">{{ r["Isi Pasal"] | safe }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div style="
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    color: #92400e;
+    line-height: 1.6;
+">
+    ⚠️ <strong>Perhatian:</strong> Pasal-pasal di atas merupakan <strong>rekomendasi sistem</strong> berdasarkan kemiripan teks dan semantik — bukan keputusan hukum. Hasil tidak selalu tepat dan wajib dikaji ulang oleh profesional hukum yang berwenang.
+</div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <hr class="gold-divider">
+
+        <section id="performa">
+            <div class="section-label">04 — Performa Model</div>
+            <h2 class="section-heading fade-up">Evaluasi &amp; Metrik</h2>
+            <p class="section-text fade-up">
+                Evaluasi dilakukan menggunakan dataset putusan <strong>Mahkamah Agung RI</strong> sebagai ground truth, mengukur kemampuan model dalam menemukan pasal yang benar-benar digunakan hakim.
+            </p>
+
+            <div class="performa-grid">
+                <div class="perf-card fade-up">
+                    <div class="perf-ring" style="--value:87.5">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                    </div>
+                    <div class="perf-num">95%</div>
+                    <div class="perf-metric">Top-3 Accuracy</div>
+                </div>
+                <div class="perf-card fade-up">
+                    <div class="perf-ring" style="--value:82">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                    </div>
+                    <div class="perf-num">0.82</div>
+                    <div class="perf-metric">MAP</div>
+                </div>
+                <div class="perf-card fade-up">
+                    <div class="perf-ring" style="--value:89">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="progress" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                    </div>
+                    <div class="perf-num">0.82</div>
+                    <div class="perf-metric">MRR</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-logo">⚖️ KUHPFinder</div>
+        <div class="footer-text">
+            © 2025 Sifa Mutiasya. All rights reserved.<br>
+        </div>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (menuBtn) {
+            menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+        }
+        document.querySelectorAll('.mobile-menu a').forEach(a => {
+            a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('query').value = '';
+            document.getElementById('query').focus();
+        });
+
+        function updateAlpha(val) {
+            document.getElementById('alphaValue').innerText = val;
+        }
+
+        const toggleBtn = document.getElementById('toggleWeightBtn');
+        const weightPanel = document.getElementById('weightPanel');
+        const alphaSlider = document.getElementById('alphaSlider');
+
+        let currentAlpha = parseFloat(alphaSlider.value);
+        if (!isNaN(currentAlpha) && currentAlpha !== 0.5) {
+            weightPanel.style.display = 'block';
+            setTimeout(() => weightPanel.classList.add('show'), 10);
+        } else {
+            weightPanel.style.display = 'none';
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            if (weightPanel.classList.contains('show')) {
+                weightPanel.classList.remove('show');
+                setTimeout(() => { weightPanel.style.display = 'none'; }, 300);
+            } else {
+                weightPanel.style.display = 'block';
+                setTimeout(() => weightPanel.classList.add('show'), 10);
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 80);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
